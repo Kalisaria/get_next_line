@@ -3,67 +3,103 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dmeyer <dmeyer@student.42.fr>              +#+  +:+       +#+        */
+/*   By: dmeyer <dmeyer@student.42madrid.com>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/30 17:49:34 by dmeyer            #+#    #+#             */
-/*   Updated: 2026/11/06 12:28:25 by dmeyer           ###   ########.fr       */
+/*   Created: 2026/11/18 11:45:41 by dmeyer            #+#    #+#             */
+/*   Updated: 2026/11/18 21:37:40 by dmeyer           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-void	ft_lstclear(t_list **lst, void (*del)(void*))
+int	length_senten(const char *s, char c)
 {
-	t_list	*aux;
+	int	i;
 
-	while (*lst)
-	{
-		aux = (*lst)->next;
-		ft_lstdelone(*lst, (del));
-		*lst = aux;
-	}
-}
-void ft_split(char *s, t_list res)
-{
-	int		len;
-	int		i;
-	char	*aux;
-
-	aux = s;
 	i = 0;
-	if(aux[i] == '\0' || aux[i] == '0' )
-		return ;
-	while(aux)
-	
+	while (s[i] && s[i] != c)
+		i++;
+	return (i);
+}
+
+char	*ft_worddup(char *s, int len)
+{
+	char	*word;
+	int		i;
+
+	word = malloc(len + 1);
+	if (!word)
+		return (NULL);
+	i = 0;
+	while (i < len)
+	{
+		word[i] = s[i];
+		i++;
+	}
+	word[i] = '\0';
+	return (word);
+}
+
+int	ft_split(char *s, t_list **lst)
+{
+	int	len;
+
+	while (*s)
+	{
+		len = length_senten(s, '\n');
+		if (s[len] == '\n')
+			len++;
+		if (!ft_add_node(lst, ft_worddup(s, len)))
+		{
+			ft_lstclear(lst, free);
+			return (0);
+		}
+		s += len;
+	}
+	return (1);
+}
+
+int	ft_read_to_list(int fd, t_list **lst)
+{
+	char	*buf;
+	char	*prev;
+	char	*joined;
+	int		bytes;
+
+	buf = malloc(BUFFER_SIZE + 1);
+	if (!buf)
+		return (-1);
+	bytes = read(fd, buf, BUFFER_SIZE);
+	if (bytes < 0)
+	{
+		free(buf);
+		return (-1);
+	}
+	buf[bytes] = '\0';
+	prev = ft_lstpop(lst);
+	joined = ft_strjoin(prev, buf);
+	free(prev);
+	free(buf);
+	if (!joined || !ft_split(joined, lst))
+		bytes = -1;
+	free(joined);
+	return (bytes);
 }
 
 char	*get_next_line(int fd)
 {
-	ssize_t			cases;
-	char			*s;
-	char			*aux;
-	static int		conc;
-	static t_list	*res;
+	static t_list	*lst;
+	int				bytes;
 
-	if(!fd)
+	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	if (!res->next && concat == 1)
+	bytes = 1;
+	while (bytes > 0 && ft_lst_needs_read(lst))
+		bytes = ft_read_to_list(fd, &lst);
+	if (bytes < 0)
 	{
-		aux = res->content;
-		ft_lstdelone(res);
-		read(fd, s, BUFFER_SIZE);
-		ft_split(s, *res);
+		ft_lstclear(&lst, free);
+		return (NULL);
 	}
-	else
-	{
-		if (!fd)
-			return (NULL);
-		s = malloc(BUFFER_SIZE * sizeof(char *) + 1);
-		if(!s)
-			return (NULL);
-		cases = read(fd, s, BUFFER_SIZE);
-		if (cases == -1)
-			return (NULL);
-	}
-	ft_split(s, *res);
+	return (ft_lstpop(&lst));
 }
