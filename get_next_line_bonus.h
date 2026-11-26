@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line_bonus.h                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dmeyer <dmeyer@student.42madrid.com>       +#+  +:+       +#+        */
+/*   By: dmeyer <dmeyer@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/06 16:07:57 by dmeyer            #+#    #+#             */
-/*   Updated: 2026/11/18 21:34:28 by dmeyer           ###   ########.fr       */
+/*   Updated: 2026/11/26 11:48:10 by dmeyer           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,8 +19,6 @@
 # ifndef BUFFER_SIZE
 #  define BUFFER_SIZE 42
 # endif
-
-# define FD_MAX 4096
 
 typedef struct s_list
 {

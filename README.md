@@ -167,3 +167,6 @@ Se ha utilizado **Claude (Anthropic)** como apoyo en estas tareas:
 - **Pruebas**: scripts para comprobar distintos `BUFFER_SIZE`, varios descriptores
   alternados, tuberías, fallos simulados de `malloc` y fugas con AddressSanitizer.
 - **Documentación**: Como apoyo para la creación de este README.
+
+Se ha utilizado **Deepseak** como apoyo en estas tareas:
+ -**Desmoralizador**: siempre intento que dejara de usar listas.

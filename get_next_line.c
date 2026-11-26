@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dmeyer <dmeyer@student.42madrid.com>       +#+  +:+       +#+        */
+/*   By: dmeyer <dmeyer@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 11:45:41 by dmeyer            #+#    #+#             */
-/*   Updated: 2026/11/18 21:37:40 by dmeyer           ###   ########.fr       */
+/*   Updated: 2026/11/26 15:01:52 by dmeyer           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,18 +42,23 @@ char	*ft_worddup(char *s, int len)
 
 int	ft_split(char *s, t_list **lst)
 {
-	int	len;
+	int		len;
+	t_list	**tail;
 
+	tail = lst;
+	while (*tail)
+		tail = &(*tail)->next;
 	while (*s)
 	{
 		len = length_senten(s, '\n');
 		if (s[len] == '\n')
 			len++;
-		if (!ft_add_node(lst, ft_worddup(s, len)))
+		if (!ft_add_node(tail, ft_worddup(s, len)))
 		{
 			ft_lstclear(lst, free);
 			return (0);
 		}
+		tail = &(*tail)->next;
 		s += len;
 	}
 	return (1);
@@ -70,10 +75,10 @@ int	ft_read_to_list(int fd, t_list **lst)
 	if (!buf)
 		return (-1);
 	bytes = read(fd, buf, BUFFER_SIZE);
-	if (bytes < 0)
+	if (bytes <= 0)
 	{
 		free(buf);
-		return (-1);
+		return (bytes);
 	}
 	buf[bytes] = '\0';
 	prev = ft_lstpop(lst);
